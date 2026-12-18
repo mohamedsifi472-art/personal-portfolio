@@ -13,7 +13,7 @@ window.PROFILE = {
   learning: [],
   links: {
     email: "mohamedsifi472@gmail.com",
-    github: "",
+    github: "https://github.com/mohamedsifi472-art",
     // LinkedIn profile link (https://www.linkedin.com/in/...). The label shows your name until then.
     linkedin: "https://www.linkedin.com/in/sifi-mohamed-b3285a38b/",
     linkedinName: "Sifi Mohamed",

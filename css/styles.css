@@ -212,14 +212,19 @@ main { position: relative; z-index: 1; }
 @media (max-width: 1020px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
 .card { position: relative; perspective: 1000px; }
-.card-btn { width: 100%; height: 100%; text-align: left; padding: 16px; background: var(--surface); border-radius: var(--radius); display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: start; border: 1px solid var(--line); transition: border-color 0.3s, background 0.3s; position: relative; overflow: hidden; will-change: transform; }
+.card-btn { width: 100%; height: 100%; text-align: left; padding: 10px 10px 16px; background: var(--surface); border-radius: var(--radius); display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--line); transition: border-color 0.3s, background 0.3s; position: relative; overflow: hidden; will-change: transform; }
 .card-btn:hover { border-color: var(--line-2); background: #0e1428; }
 .card-btn::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(111, 147, 255, 0.14), transparent 50%); opacity: 0; transition: opacity 0.3s; }
 .card-btn:hover::after { opacity: 1; }
-.cover { position: relative; width: 64px; height: 64px; border-radius: 18px; background: radial-gradient(120% 120% at 30% 20%, var(--c), #0a1440 80%); overflow: hidden; display: grid; place-items: center; }
-.cover svg.art { width: 120%; max-width: none; transition: rotate 1.2s var(--ease), scale 1.2s var(--ease); }
-.card-btn:hover .cover svg.art { rotate: 45deg; scale: 1.1; }
-.card-info { display: grid; gap: 6px; align-content: start; }
+.cover { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: calc(var(--radius) - 6px); overflow: hidden; background: #0a1028; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.cover img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; transition: transform 1s var(--ease), filter 0.6s; filter: saturate(0.92) brightness(0.94); }
+.card-btn:hover .cover img { transform: scale(1.045); filter: none; }
+.cover::after { content: ""; position: absolute; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, rgba(5, 8, 26, 0.55)); pointer-events: none; }
+.cover-art { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(120% 120% at 30% 20%, var(--c), #0a1440 80%); }
+.cover-art svg.art { width: 70%; max-width: none; transition: rotate 1.2s var(--ease), scale 1.2s var(--ease); }
+.card-btn:hover .cover-art svg.art { rotate: 45deg; scale: 1.1; }
+.cover-art em { position: absolute; left: 12px; bottom: 10px; z-index: 1; font-style: normal; font-size: 12px; font-weight: 700; color: #dbe3ff; background: rgba(5, 8, 26, 0.55); padding: 4px 9px; border-radius: 99px; }
+.card-info { display: grid; gap: 6px; align-content: start; padding: 0 6px; }
 .card-info h3 { font-weight: 900; font-variation-settings: "wdth" 112; font-size: 21px; line-height: 1.05; letter-spacing: -0.01em; color: #fff; }
 .card-info .niche { font-size: 13px; font-weight: 700; color: var(--ink-2); display: flex; align-items: center; gap: 7px; }
 .card-info .niche i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
@@ -341,6 +346,14 @@ main { position: relative; z-index: 1; }
 /* ============ Reduced motion ============ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
-  .card-btn:hover .cover svg.art { rotate: none; scale: none; }
+  .card-btn:hover .cover-art svg.art { rotate: none; scale: none; }
+  .card-btn:hover .cover img { transform: none; }
 }
 .sec-title .word, .sec-title div { white-space: nowrap; }
+
+/* Real screenshot in the project sheet */
+.shot { margin: 0; border-radius: 16px; overflow: hidden; background: #0a1028; border: 1px solid var(--line-2); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8); }
+.shot-bar { display: flex; gap: 6px; padding: 10px 12px; background: #0e1530; border-bottom: 1px solid var(--line); }
+.shot-bar i { width: 9px; height: 9px; border-radius: 50%; background: #2a3560; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { padding: 10px 14px; font-size: 13px; color: var(--ink-2); background: #0b1126; }

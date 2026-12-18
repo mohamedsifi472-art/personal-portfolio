@@ -79,11 +79,17 @@
     biz: () => [polyPath(8, 90, Math.PI / 8), starPath(8, 3, 90), polyPath(8, 48)]
   };
   const art = (p, cls = "art") => `<svg class="${cls}" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4" stroke-linejoin="round">${ART[p.niche]().map((d) => `<path d="${d}"/>`).join("")}</g>${p.platforms.includes("mobile") ? `<path d="${solidStar(14)}" fill="#8fb0ff"/>` : ""}</svg>`;
+  /* Real screenshots taken from each app running locally (assets/shots). Wasla and Mizan have none yet. */
+  const SHOTS = new Set(["atlas-store","gestia","madrassati","tawla","nuzul","rihla","dentalia","labora","saydali","nadi","talim","hirely","maktaba","tadhkira","tomobil","sakan","sayara","tarik","lamsa","fatoura","sanad","majlis"]);
+  const shot = (p, eager) => SHOTS.has(p.id)
+    ? `<img src="assets/shots/${p.id}.webp" alt="${esc(p.name)}: ${p.id === "lamsa" || p.id === "nadi" ? "phone app" : "main"} screen" width="960" height="600" ${eager ? "" : 'loading="lazy" '}decoding="async">`
+    : `<span class="cover-art">${art(p)}<em>Screens coming soon</em></span>`;
+  LIST.sort((a, b) => SHOTS.has(b.id) - SHOTS.has(a.id)); // stable: projects with screens first
   const tags = (p) => p.platforms.map((x) => `<span class="tag tag-${x}">${x === "web" ? "Web" : "Mobile"}</span>`).join("");
   const grid = $("#grid");
   grid.innerHTML = LIST.map((p) => `<li class="card" data-id="${p.id}" style="--c:${NICHE_COLOR[p.niche]}">
     <button class="card-btn" type="button" aria-haspopup="dialog" data-open="${p.id}" aria-label="${esc(p.name)}: ${esc(p.line)}">
-      <span class="cover">${art(p)}</span>
+      <span class="cover">${shot(p)}</span>
       <span class="card-info">
         <h3>${esc(p.name)}</h3>
         <span class="niche"><i></i>${esc(nicheLabel(p.niche))}</span>
@@ -184,6 +190,7 @@
         <div class="card-foot">${tags(p)}<span class="tag tag-niche">${esc(nicheLabel(p.niche))}</span></div>
       </div>
       <div class="sheet-body">
+        ${SHOTS.has(p.id) ? `<figure class="shot"><span class="shot-bar"><i></i><i></i><i></i></span>${shot(p, true)}<figcaption>A real screen from ${esc(p.name)}, running with its demo data.</figcaption></figure>` : ""}
         <div><p class="lead">${esc(p.line)}</p><p class="about-p">${esc(p.about)}</p></div>
         <div><h3>What it does</h3><ul class="feats">${p.features.map((f) => `<li><b>${check}</b><span>${esc(f)}</span></li>`).join("")}</ul></div>
         <div><h3>How it's built</h3><dl class="stk">${p.stack.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>
@@ -291,6 +298,7 @@
   const L = P.links;
   const SI = {
     ig: '<path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm5 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm5.3-3.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"/>',
+    gh: '<path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.1-1.46-1.1-1.46-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/>',
     in: '<path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.75 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-4.9c0-1.17-.02-2.68-1.63-2.68-1.64 0-1.89 1.28-1.89 2.6V21h-3.88z"/>'
   };
   const goIcon = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
@@ -299,7 +307,7 @@
     : `<li><span class="todo">${esc(label)} link to add</span></li>`;
   $("#emailRow").innerHTML = `<a class="email" href="mailto:${esc(L.email)}">${esc(L.email)}</a>
     <button class="copy magnetic" type="button" id="copyEmail">${icon('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>')}<span>Copy email</span></button>`;
-  $("#contactLinks").innerHTML = linkItem(L.linkedin, `LinkedIn: ${L.linkedinName}`, SI.in) + linkItem(L.instagram, "Instagram @sifi.ih", SI.ig) + linkItem(L.tiktok, "TikTok") + linkItem(L.github, "GitHub");
+  $("#contactLinks").innerHTML = linkItem(L.linkedin, `LinkedIn: ${L.linkedinName}`, SI.in) + linkItem(L.instagram, "Instagram @sifi.ih", SI.ig) + linkItem(L.tiktok, "TikTok") + linkItem(L.github, "GitHub @mohamedsifi472-art", SI.gh);
   const toast = $("#toast"); let toastT = 0;
   const say = (t) => { toast.textContent = t; toast.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove("show"), 2200); };
   $("#copyEmail").addEventListener("click", () => {

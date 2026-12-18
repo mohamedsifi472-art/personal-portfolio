@@ -82,7 +82,7 @@
   /* Real screenshots taken from each app running locally (assets/shots). Wasla and Mizan have none yet. */
   const SHOTS = new Set(["atlas-store","gestia","madrassati","tawla","wasla","nuzul","rihla","dentalia","labora","saydali","nadi","talim","hirely","maktaba","tadhkira","tomobil","sakan","sayara","tarik","lamsa","fatoura","sanad","majlis"]);
   const shot = (p, eager) => SHOTS.has(p.id)
-    ? `<img src="assets/shots/${p.id}.webp?v=5" alt="${esc(p.name)}: ${p.id === "lamsa" || p.id === "nadi" || p.id === "wasla" ? "phone app" : "main"} screen" width="960" height="600" ${eager ? "" : 'loading="lazy" '}decoding="async">`
+    ? `<img src="assets/shots/${p.id}.webp?v=6" alt="${esc(p.name)}: ${p.id === "lamsa" || p.id === "nadi" || p.id === "wasla" ? "phone app" : "main"} screen" width="960" height="600" ${eager ? "" : 'loading="lazy" '}decoding="async">`
     : `<span class="cover-art">${art(p)}<em>Screens coming soon</em></span>`;
   LIST.sort((a, b) => SHOTS.has(b.id) - SHOTS.has(a.id)); // stable: projects with screens first
   const tags = (p) => p.platforms.map((x) => `<span class="tag tag-${x}">${x === "web" ? "Web" : "Mobile"}</span>`).join("");
@@ -268,9 +268,9 @@
   $("#guards").innerHTML = GUARDS.map((g, i) => `<details class="guard" name="guards"${i === 0 ? " open" : ""}><summary><span class="ic">${icon(GI[g.i])}</span><h3 data-text="${esc(g.t)}">${esc(g.t)}</h3>${chev}</summary>
     <div class="gbody"><p>${esc(g.d)}</p>
     <div class="in">${g.in.map((id) => `<button type="button" data-open="${id}">See ${esc(LIST.find((p) => p.id === id).name)}</button>`).join("")}</div></div></details>`).join("");
-  $("#learning").innerHTML = `<h3>What I'm learning now</h3>` + (P.learning.length
-    ? `<ul>${P.learning.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`
-    : `<span class="todo">Topics to add</span>`);
+  // Empty fields stay hidden on the live site.
+  if (P.learning.length) $("#learning").innerHTML = `<h3>What I'm learning now</h3><ul>${P.learning.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`;
+  else $("#learning").hidden = true;
   const TERM = [
     ["cmd", "whoami"], ["out", "mohamed, computer science student at ESI Algiers"],
     ["cmd", "cat focus.txt"], ["out", "learning cybersecurity in depth"],
@@ -304,7 +304,7 @@
   const goIcon = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
   const linkItem = (href, label, svg) => href
     ? `<li><a href="${esc(href)}" target="_blank" rel="noopener">${svg ? `<svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>` : ""}<span>${esc(label)}</span>${goIcon}</a></li>`
-    : `<li><span class="todo">${esc(label)} link to add</span></li>`;
+    : "";
   $("#emailRow").innerHTML = `<a class="email" href="mailto:${esc(L.email)}">${esc(L.email)}</a>
     <button class="copy magnetic" type="button" id="copyEmail">${icon('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>')}<span>Copy email</span></button>`;
   $("#contactLinks").innerHTML = linkItem(L.linkedin, `LinkedIn: ${L.linkedinName}`, SI.in) + linkItem(L.instagram, "Instagram @sifi.ih", SI.ig) + linkItem(L.tiktok, "TikTok") + linkItem(L.github, "GitHub @mohamedsifi472-art", SI.gh);

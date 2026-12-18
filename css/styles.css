@@ -357,3 +357,5 @@ main { position: relative; z-index: 1; }
 .shot-bar i { width: 9px; height: 9px; border-radius: 50%; background: #2a3560; }
 .shot img { display: block; width: 100%; height: auto; }
 .shot figcaption { padding: 10px 14px; font-size: 13px; color: var(--ink-2); background: #0b1126; }
+
+.learning[hidden] { display: none; }

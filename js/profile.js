@@ -4,7 +4,7 @@ window.PROFILE = {
   name: "Mohamed",
   lastName: "Sifi",
   // Your photo: put the file at assets/photo.jpg and set this to "assets/photo.jpg".
-  photo: "assets/photo.jpg",
+  photo: "assets/photo.jpg?v=6",
   school: "ESI Algiers",
   schoolFull: "École nationale Supérieure d'Informatique",
   year: "Third-year computer science student",

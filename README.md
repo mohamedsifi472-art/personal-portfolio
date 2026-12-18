@@ -10,11 +10,11 @@ python3 -m http.server 8000
 
 ## Editing
 
-- `js/profile.js` holds my name, photo and links. Empty fields show a dashed "to add" placeholder on the page until they are filled: TikTok, YouTube, and the list of cybersecurity topics I'm learning now (`learning`).
+- `js/profile.js` holds my name, photo and links. Empty fields (TikTok, YouTube, and the cybersecurity topics I'm learning now in `learning`) are hidden on the page until they are filled.
 - `js/projects.js` holds the 24 projects. The stack counts and the security section are worked out from it.
 - `assets/photo.jpg` is the portrait in the hero, a square crop that the page shows in a circle.
 
-- `assets/shots/<project-id>.webp` are real screens of each project, taken from the app running locally with its demo data (960x600). To add or replace one, drop the file there and add the id to `SHOTS` in `js/app.js`. Mizan (a Flutter app) has none yet, so its card shows a drawn cover. Wasla and Sayara were shot against a small stand-in API that serves their own seed data, because MongoDB could not run where the shots were taken.
+- `assets/shots/<project-id>.webp` are real screens of each project, taken from the app running locally with its demo data (960x600). To add or replace one, drop the file there and add the id to `SHOTS` in `js/app.js`. Mizan (a Flutter app) has none yet, so its card shows a drawn cover.
 
 ## Notes
 

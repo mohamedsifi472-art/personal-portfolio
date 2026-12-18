@@ -45,23 +45,23 @@ void main(){
   float starR = 0.42 + 0.02 * sin(uTime * 0.7);
   float star = cos(floor(0.5 + a / seg) * seg - a) * rad;
   float ring = 0.004 / max(abs(rad * cos(a - seg * 0.5) * 1.08 - starR), 0.004);
-  vec3 deep = vec3(0.016, 0.031, 0.20);
-  vec3 cobalt = vec3(0.09, 0.20, 0.92);
-  vec3 sky = vec3(0.42, 0.58, 1.0);
-  vec3 lemon = vec3(1.0, 0.85, 0.30);
-  vec3 col = mix(deep, cobalt, smoothstep(0.15, 0.85, f) * 0.85);
-  col += sky * lines * (0.35 + 0.65 * smoothstep(1.2, 0.0, rad)) * 0.55;
-  col += vec3(0.75, 0.82, 1.0) * fine * 0.18;
-  col += lemon * ring * 0.35 * smoothstep(1.0, 0.2, rad);
-  // sparse twinkling lemon sparks
+  vec3 deep = vec3(0.006, 0.008, 0.022);
+  vec3 cobalt = vec3(0.03, 0.08, 0.34);
+  vec3 sky = vec3(0.22, 0.42, 1.0);
+  vec3 ice = vec3(0.55, 0.72, 1.0);
+  vec3 col = mix(deep, cobalt, smoothstep(0.2, 0.95, f) * 0.7);
+  col += sky * lines * (0.3 + 0.7 * smoothstep(1.2, 0.0, rad)) * 0.32;
+  col += vec3(0.45, 0.6, 1.0) * fine * 0.09;
+  col += ice * ring * 0.3 * smoothstep(1.0, 0.2, rad);
+  // sparse twinkling ice-blue sparks
   vec2 g = floor(uv * 34.0);
   float h = hash(g);
   float tw = smoothstep(0.985, 1.0, h) * (0.5 + 0.5 * sin(uTime * (1.0 + h * 3.0) + h * 40.0));
   float d = length(fract(uv * 34.0) - 0.5);
-  col += lemon * tw * smoothstep(0.18, 0.0, d) * 0.9;
-  // soft glow at the centre, vignette at the edges
-  col += cobalt * 0.35 * exp(-rad * 2.4);
-  col *= 1.0 - 0.55 * smoothstep(0.55, 1.5, length(uv * vec2(0.75, 1.0)));
+  col += ice * tw * smoothstep(0.18, 0.0, d) * 0.7;
+  // soft glow at the centre, deep vignette at the edges
+  col += vec3(0.06, 0.16, 0.7) * 0.3 * exp(-rad * 2.6);
+  col *= 1.0 - 0.7 * smoothstep(0.45, 1.4, length(uv * vec2(0.75, 1.0)));
   gl_FragColor = vec4(col, 1.0);
 }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };

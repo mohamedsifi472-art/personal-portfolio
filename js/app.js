@@ -1,4 +1,4 @@
-/* Mohamed Sifi portfolio, v2.
+/* Mohamed Sifi portfolio, v3 (black and deep blue).
    GSAP (ScrollTrigger, SplitText, ScrambleText, Flip) + Lenis smooth scroll.
    With prefers-reduced-motion, or if GSAP fails to load, everything is shown
    straight away and nothing moves on its own. */
@@ -14,7 +14,7 @@
   if (calm) root.classList.add("calm");
   if (G) G.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, Flip);
 
-  const NICHE_COLOR = { food: "#ff6b3d", health: "#12b89a", edu: "#7a5cff", commerce: "#f5a50a", move: "#1fa8f0", biz: "#1d36e0" };
+  const NICHE_COLOR = { food: "#5b8cff", health: "#3fc1e0", edu: "#8a7dff", commerce: "#4f6bff", move: "#38a3ff", biz: "#2a4bd7" };
   const nicheLabel = (id) => (NICHES.find((n) => n.id === id) || {}).label || "";
   const full = `${P.name} ${P.lastName}`;
 
@@ -41,23 +41,20 @@
   };
   $("#brandStar").setAttribute("d", solidStar(11));
   $("#loaderStar").setAttribute("d", starPath(8, 3, 46) + circ(30));
-  $("#phoneArt").innerHTML = [starPath(8, 3, 92), starPath(8, 2, 92, Math.PI / 8), circ(64), starPath(8, 3, 60, Math.PI / 8), polyPath(16, 40)].map((d) => `<path d="${d}"/>`).join("");
   const icon = (d, extra = "") => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
   const arrowIcon = icon('<path d="M5 12h14M13 6l6 6-6 6"/>');
 
-  /* ---------- Portrait in a pointed arch ---------- */
-  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="archClip" clipPathUnits="objectBoundingBox"><path d="M0.02 1 V0.446 C0.02 0.246 0.26 0.108 0.5 0.015 C0.74 0.108 0.98 0.246 0.98 0.446 V1 Z"/></clipPath></svg>`);
+  /* ---------- Round portrait ---------- */
   const portrait = $("#portrait");
   const img = new Image();
   img.src = P.photo; img.alt = `Portrait of ${full}`; img.decoding = "async";
   portrait.append(img);
 
-  /* ---------- Marquees ---------- */
-  const words1 = ["Full-stack web", "Mobile apps", "Cybersecurity", "Content creation", "ESI Algiers"];
-  const words2 = ["24 projects", "Six fields", "From database to screen", "Learning security in depth"];
+  /* ---------- Marquee ---------- */
+  const words = ["Full-stack web", "Mobile apps", "Cybersecurity", "Content creation", "ESI Algiers", "24 projects"];
   const mItem = (w) => `<span>${esc(w)}<svg viewBox="-12 -12 24 24"><path d="${solidStar(11)}"/></svg></span>`;
   const tracks = $$(".mtrack");
-  [words1, words2].forEach((w, i) => { const one = w.map(mItem).join(""); tracks[i].innerHTML = one + one + one + one; });
+  { const one = words.map(mItem).join(""); tracks.forEach((t) => { t.innerHTML = one + one + one + one; }); }
 
   /* ---------- About facts ---------- */
   const FACTS = [
@@ -81,12 +78,12 @@
     move: () => [starPath(16, 5, 90), circ(66), starPath(8, 3, 42, Math.PI / 8)],
     biz: () => [polyPath(8, 90, Math.PI / 8), starPath(8, 3, 90), polyPath(8, 48)]
   };
-  const art = (p, cls = "art") => `<svg class="${cls}" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4" stroke-linejoin="round">${ART[p.niche]().map((d) => `<path d="${d}"/>`).join("")}</g>${p.platforms.includes("mobile") ? `<path d="${solidStar(14)}" fill="#ffd84d"/>` : ""}</svg>`;
+  const art = (p, cls = "art") => `<svg class="${cls}" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4" stroke-linejoin="round">${ART[p.niche]().map((d) => `<path d="${d}"/>`).join("")}</g>${p.platforms.includes("mobile") ? `<path d="${solidStar(14)}" fill="#8fb0ff"/>` : ""}</svg>`;
   const tags = (p) => p.platforms.map((x) => `<span class="tag tag-${x}">${x === "web" ? "Web" : "Mobile"}</span>`).join("");
   const grid = $("#grid");
   grid.innerHTML = LIST.map((p) => `<li class="card" data-id="${p.id}" style="--c:${NICHE_COLOR[p.niche]}">
     <button class="card-btn" type="button" aria-haspopup="dialog" data-open="${p.id}" aria-label="${esc(p.name)}: ${esc(p.line)}">
-      <span class="cover">${art(p)}${p.gloss ? `<span class="gloss">${esc(p.gloss)}</span>` : ""}<span class="cname">${esc(p.name)}</span></span>
+      <span class="cover">${art(p)}</span>
       <span class="card-info">
         <h3>${esc(p.name)}</h3>
         <span class="niche"><i></i>${esc(nicheLabel(p.niche))}</span>
@@ -109,14 +106,25 @@
     seg.innerHTML = [["all", "All"], ["web", "Web"], ["mobile", "Mobile"]].map(([id, l]) =>
       `<button type="button" role="radio" aria-checked="${fPlat === id}" data-p="${id}" tabindex="${fPlat === id ? 0 : -1}">${l}</button>`).join("");
   };
-  let entered = calm;
+  let entered = calm, showAll = false;
+  const moreBtn = $("#more");
+  const isDefault = () => fNiche === "all" && fPlat === "all" && !q;
+  const limit = () => (matchMedia("(max-width: 640px)").matches ? 6 : 9);
+  /* Hides cards that don't match, and in the default view keeps only the first few until "Show all" */
+  const paint = () => {
+    let shown = 0, total = 0;
+    const cap = isDefault() && !showAll ? limit() : Infinity;
+    cards.forEach((c) => { const ok = match(LIST.find((p) => p.id === c.dataset.id)); if (ok) total++; const vis = ok && total <= cap; c.hidden = !vis; if (vis) shown++; });
+    $("#count").textContent = !isDefault() ? (total === 1 ? "1 project matches" : `${total} projects match`) : shown === LIST.length ? `Showing all ${LIST.length} projects` : `Showing ${shown} of ${LIST.length} projects`;
+    $("#empty").hidden = total > 0;
+    moreBtn.hidden = !isDefault();
+    $("span", moreBtn).textContent = showAll ? "Show fewer" : `Show all ${LIST.length} projects`;
+    moreBtn.setAttribute("aria-expanded", showAll);
+  };
   const applyFilter = (animate) => {
     if (!entered) { entered = true; ScrollTrigger.getAll().filter((t) => t.vars.id === "cards").forEach((t) => t.kill()); G.set(cards, { opacity: 1, y: 0 }); }
     const state = animate && !calm ? Flip.getState(cards) : null;
-    let shown = 0;
-    cards.forEach((c) => { const ok = match(LIST.find((p) => p.id === c.dataset.id)); c.hidden = !ok; if (ok) shown++; });
-    $("#count").textContent = shown === LIST.length ? `Showing all ${LIST.length} projects` : `Showing ${shown} of ${LIST.length} projects`;
-    $("#empty").hidden = shown > 0;
+    paint();
     try { localStorage.setItem("pf-filter", JSON.stringify({ n: fNiche, p: fPlat })); } catch (e) {}
     if (state) {
       Flip.from(state, {
@@ -143,9 +151,12 @@
   let qTimer = 0;
   $("#q").addEventListener("input", (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { q = e.target.value.trim().toLowerCase(); drawFilters(); applyFilter(true); }, 160); });
   $("#clearAll").addEventListener("click", () => { q = ""; $("#q").value = ""; fNiche = "all"; fPlat = "all"; drawFilters(); applyFilter(true); $("#q").focus(); });
+  moreBtn.addEventListener("click", () => {
+    showAll = !showAll; applyFilter(true);
+    if (!showAll) { const t = $("#work"); if (lenis) lenis.scrollTo(t, { offset: -20 }); else t.scrollIntoView(); }
+  });
   drawFilters();
-  cards.forEach((c) => { c.hidden = !match(LIST.find((p) => p.id === c.dataset.id)); });
-  { const n = cards.filter((c) => !c.hidden).length; $("#count").textContent = n === LIST.length ? `Showing all ${LIST.length} projects` : `Showing ${n} of ${LIST.length} projects`; $("#empty").hidden = n > 0; }
+  paint();
 
   /* ---------- Project sheet ---------- */
   const sheet = $("#sheet"), body = $("#sheetBody");
@@ -178,7 +189,7 @@
         <div><h3>How it's built</h3><dl class="stk">${p.stack.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>
         <div class="code-note">
           <p>The code is in a private repository. Ask me and I'll share it.</p>
-          <a class="btn btn-lemon" href="${esc(mailto(`Code for ${p.name}`))}"><span>Ask for the code</span></a>
+          <a class="btn btn-main" href="${esc(mailto(`Code for ${p.name}`))}"><span>Ask for the code</span></a>
           <small>${esc(P.links.email)}</small>
         </div>
       </div>`;
@@ -227,7 +238,7 @@
   LIST.forEach((p) => new Set(p.tech).forEach((t) => (count[t] = (count[t] || 0) + 1)));
   $("#langs").innerHTML = LANGS.filter((l) => count[l]).sort((a, b) => count[b] - count[a]).map((l) => `<div class="lang"><b data-n="${count[l]}">${count[l]}</b><span>${l}</span></div>`).join("");
   const tools = Object.entries(count).filter(([t]) => !LANGS.includes(t)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  $("#bars").innerHTML = tools.map(([t, n]) => `<li><span class="bn">${esc(t)}</span><span class="bt"><span class="bf" style="--p:${(n / LIST.length * 100).toFixed(1)}%"></span></span><span class="bc" aria-label="${n} of ${LIST.length} projects">${n}</span></li>`).join("");
+  $("#tools").innerHTML = tools.map(([t, n]) => `<li class="tool"><span class="fill" style="--p:${(n / LIST.length * 100).toFixed(1)}%"></span><span>${esc(t)}</span><b aria-label="used in ${n} of ${LIST.length} projects">${n}</b></li>`).join("");
 
   /* ---------- Security ---------- */
   const GI = {
@@ -246,9 +257,10 @@
     { i: "rate", t: "Limits against abuse", d: "Rate limiting against login brute force, a per-user message limit through Redis, helmet security headers and a fixed CORS allow-list.", in: ["gestia", "majlis", "tarik"] },
     { i: "eye", t: "Less personal data on show", d: "Salaries hidden from regular employees, seller phone numbers only for signed-in people, lab reports shared with a doctor for a limited time, and session tokens kept in httpOnly cookies.", in: ["gestia", "tomobil", "labora", "maktaba"] }
   ];
-  $("#guards").innerHTML = GUARDS.map((g) => `<li class="guard"><span class="ic">${icon(GI[g.i])}</span>
-    <div><h3 data-text="${esc(g.t)}">${esc(g.t)}</h3><p>${esc(g.d)}</p>
-    <div class="in">${g.in.map((id) => `<button type="button" data-open="${id}">${esc(LIST.find((p) => p.id === id).name)}</button>`).join("")}</div></div></li>`).join("");
+  const chev = icon('<path d="m6 9 6 6 6-6"/>', 'class="chev"');
+  $("#guards").innerHTML = GUARDS.map((g, i) => `<details class="guard" name="guards"${i === 0 ? " open" : ""}><summary><span class="ic">${icon(GI[g.i])}</span><h3 data-text="${esc(g.t)}">${esc(g.t)}</h3>${chev}</summary>
+    <div class="gbody"><p>${esc(g.d)}</p>
+    <div class="in">${g.in.map((id) => `<button type="button" data-open="${id}">See ${esc(LIST.find((p) => p.id === id).name)}</button>`).join("")}</div></div></details>`).join("");
   $("#learning").innerHTML = `<h3>What I'm learning now</h3>` + (P.learning.length
     ? `<ul>${P.learning.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`
     : `<span class="todo">Topics to add</span>`);
@@ -281,13 +293,13 @@
     ig: '<path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm5 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm5.3-3.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"/>',
     in: '<path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.75 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-4.9c0-1.17-.02-2.68-1.63-2.68-1.64 0-1.89 1.28-1.89 2.6V21h-3.88z"/>'
   };
+  const goIcon = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
   const linkItem = (href, label, svg) => href
-    ? `<li><a href="${esc(href)}" target="_blank" rel="noopener" class="magnetic">${svg ? `<svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>` : ""}<span>${esc(label)}</span></a></li>`
+    ? `<li><a href="${esc(href)}" target="_blank" rel="noopener">${svg ? `<svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>` : ""}<span>${esc(label)}</span>${goIcon}</a></li>`
     : `<li><span class="todo">${esc(label)} link to add</span></li>`;
-  $("#videoLinks").innerHTML = linkItem(L.instagram, "Instagram @sifi.ih", SI.ig) + linkItem(L.tiktok, "TikTok");
   $("#emailRow").innerHTML = `<a class="email" href="mailto:${esc(L.email)}">${esc(L.email)}</a>
     <button class="copy magnetic" type="button" id="copyEmail">${icon('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>')}<span>Copy email</span></button>`;
-  $("#contactLinks").innerHTML = linkItem(L.linkedin, `LinkedIn: ${L.linkedinName}`, SI.in) + linkItem(L.instagram, "Instagram", SI.ig) + linkItem(L.github, "GitHub");
+  $("#contactLinks").innerHTML = linkItem(L.linkedin, `LinkedIn: ${L.linkedinName}`, SI.in) + linkItem(L.instagram, "Instagram @sifi.ih", SI.ig) + linkItem(L.tiktok, "TikTok") + linkItem(L.github, "GitHub");
   const toast = $("#toast"); let toastT = 0;
   const say = (t) => { toast.textContent = t; toast.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove("show"), 2200); };
   $("#copyEmail").addEventListener("click", () => {
@@ -322,14 +334,11 @@
   menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
 
-  /* ---------- Nav state: over paper or over the shader, active link ---------- */
+  /* ---------- Nav state: active link ---------- */
   const nav = $("#nav");
   const navLinks = $$(".nav-links a");
-  const papers = ["about", "work", "security", "content"].map((id) => $("#" + id));
-  const tracked = ["about", "work", "stack", "security", "content", "contact"].map((id) => $("#" + id));
+  const tracked = ["about", "skills", "work", "security", "contact"].map((id) => $("#" + id));
   const navState = () => {
-    const y = 40;
-    nav.classList.toggle("on-paper", papers.some((s) => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; }));
     const mid = innerHeight * 0.4;
     const cur = tracked.find((s) => { const r = s.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
     navLinks.forEach((a) => a.classList.toggle("active", !!cur && a.getAttribute("href") === "#" + cur.id));
@@ -364,18 +373,18 @@
     const heroChars = new SplitText("#heroName .line", { type: "chars", charsClass: "char" }).chars;
     G.set(heroChars, { yPercent: 115, rotateX: -70, transformOrigin: "50% 100%" });
     G.set([".hello", ".role", ".lede", ".hero-cta > *", ".scroll-hint", ".nav"], { opacity: 0, y: 24 });
-    G.set(".arch img", { scale: 1.35, clipPath: "inset(100% 0% 0% 0%)" });
-    G.set(".arch-line", { opacity: 0, x: -16, y: 16 });
-    G.set(".arch-cap", { opacity: 0 });
+    G.set(".avatar-img", { scale: 0.6, clipPath: "circle(0% at 50% 50%)" });
+    G.set(".avatar-orbit", { opacity: 0, rotation: -90, scale: 0.8 });
+    G.set(".avatar-cap", { opacity: 0, y: 16 });
     const star = $("#loaderStar"), len = star.getTotalLength();
     G.set(star, { strokeDasharray: len, strokeDashoffset: len });
     const num = $("#loaderNum"), cnt = { v: 0 };
     const intro = G.timeline({ paused: true, defaults: { ease: "expo.out" } })
       .to(heroChars, { yPercent: 0, rotateX: 0, duration: 1.4, stagger: 0.04 })
-      .to(".arch img", { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "expo.inOut" }, 0.1)
-      .to(".arch img", { scale: 1, duration: 1.8 }, 0.2)
-      .to(".arch-line", { opacity: 1, x: 0, y: 0, duration: 1.2 }, 0.9)
-      .to(".arch-cap", { opacity: 1, duration: 0.6 }, 1.2)
+      .to(".avatar-img", { clipPath: "circle(50% at 50% 50%)", duration: 1.4, ease: "expo.inOut" }, 0.1)
+      .to(".avatar-img", { scale: 1, duration: 1.8 }, 0.2)
+      .to(".avatar-orbit", { opacity: 1, rotation: 0, scale: 1, duration: 1.8 }, 0.5)
+      .to(".avatar-cap", { opacity: 1, y: 0, duration: 0.8 }, 1.1)
       .to([".nav", ".hello", ".role", ".lede", ".hero-cta > *", ".scroll-hint"], { opacity: 1, y: 0, duration: 1, stagger: 0.07 }, 0.5);
     G.timeline()
       .to(cnt, { v: 100, duration: 1.5, ease: "power2.inOut", onUpdate: () => { num.textContent = Math.round(cnt.v); } })
@@ -398,8 +407,9 @@
     /* Hero scroll: name lifts, portrait drifts, background reacts */
     G.timeline({ scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: true, onUpdate: (s) => BG.scroll(s.progress) } })
       .to("#heroName", { yPercent: -35, ease: "none" }, 0)
-      .to(".arch img", { yPercent: 10, ease: "none" }, 0)
-      .to(".arch-wrap", { y: -60, ease: "none" }, 0);
+      .to(".avatar", { y: -60, ease: "none" }, 0)
+      .to(".avatar-orbit", { rotation: 60, ease: "none" }, 0);
+    G.to(".avatar-orbit .orb", { rotation: 360, svgOrigin: "0 0", duration: 14, ease: "none", repeat: -1 });
     let heroOn = true, contactOn = false;
     const bgSync = () => BG.run(heroOn || contactOn);
     ScrollTrigger.create({ trigger: "#hero", start: "top bottom", end: "bottom top", onToggle: (s) => { heroOn = s.isActive; bgSync(); } });
@@ -407,7 +417,7 @@
     bgSync();
 
     /* Marquees: loop forever, faster and reversed with the scroll */
-    const loops = tracks.map((t, i) => G.fromTo(t, { xPercent: i ? -50 : 0 }, { xPercent: i ? 0 : -50, duration: i ? 34 : 28, ease: "none", repeat: -1 }));
+    const loops = tracks.map((t) => G.fromTo(t, { xPercent: 0 }, { xPercent: -50, duration: 30, ease: "none", repeat: -1 }));
     let dir = 1;
     ScrollTrigger.create({
       start: 0, end: "max",
@@ -443,7 +453,6 @@
     /* About: the statement lights up word by word */
     G.to("#statement .w", { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: "#statement", start: "top 78%", end: "bottom 45%", scrub: 0.6 } });
     G.from(".fact", { y: 60, opacity: 0, duration: 1, stagger: 0.09, ease: "expo.out", scrollTrigger: { trigger: "#facts", start: "top 85%" } });
-    G.from(".about", { borderRadius: "120px 120px 0 0", ease: "none", scrollTrigger: { trigger: ".about", start: "top bottom", end: "top 30%", scrub: true } });
 
     /* Projects: cards arrive in batches */
     G.from(".toolbar", { y: 30, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: ".toolbar", start: "top 90%" } });
@@ -460,7 +469,8 @@
       G.to(o, { v: n, duration: 1.6, ease: "power3.out", onUpdate: () => { b.textContent = Math.round(o.v); }, scrollTrigger: { trigger: "#langs", start: "top 85%" } });
     });
     G.from(".lang", { y: 50, opacity: 0, duration: 1, stagger: 0.07, ease: "expo.out", scrollTrigger: { trigger: "#langs", start: "top 85%" } });
-    G.from("#bars .bf", { scaleX: 0, duration: 1.3, stagger: 0.03, ease: "expo.out", scrollTrigger: { trigger: "#bars", start: "top 85%" } });
+    G.from("#tools .fill", { scaleX: 0, duration: 1.3, stagger: 0.03, ease: "expo.out", scrollTrigger: { trigger: "#tools", start: "top 88%" } });
+    G.from("#tools .tool", { y: 20, opacity: 0, duration: 0.8, stagger: 0.02, ease: "expo.out", scrollTrigger: { trigger: "#tools", start: "top 88%" } });
 
     /* Security: terminal types, protections slide in with scrambled titles */
     termBody.innerHTML = caret;
@@ -468,19 +478,18 @@
     ScrollTrigger.batch(".guard", {
       start: "top 88%", once: true,
       onEnter: (b) => {
-        G.from(b, { x: 60, opacity: 0, duration: 1, stagger: 0.1, ease: "expo.out" });
+        G.from(b, { y: 40, opacity: 0, duration: 1, stagger: 0.08, ease: "expo.out" });
         b.forEach((g, i) => { const h = $("h3", g); G.to(h, { delay: 0.1 + i * 0.1, duration: 1.2, scrambleText: { text: h.dataset.text, chars: "01<>/{}#$", speed: 0.5 } }); });
       }
     });
 
-    /* Content: phone floats, star turns */
-    G.fromTo("#phone", { rotation: -8, y: 80 }, { rotation: 6, y: -40, ease: "none", scrollTrigger: { trigger: "#content", start: "top bottom", end: "bottom top", scrub: true } });
-    G.to("#phoneArt", { rotation: 135, svgOrigin: "0 0", ease: "none", scrollTrigger: { trigger: "#content", start: "top bottom", end: "bottom top", scrub: true } });
+    /* Security cards: opening one slides its body open */
+    $$(".guard").forEach((d) => d.addEventListener("toggle", () => { if (d.open) G.from($(".gbody", d), { height: 0, opacity: 0, duration: 0.5, ease: "power3.out", clearProps: "height,opacity", onComplete: () => ScrollTrigger.refresh() }); }));
 
     /* Contact: the big title */
     const cChars = new SplitText(".contact-title .line", { type: "chars", charsClass: "char" }).chars;
     G.from(cChars, { yPercent: 115, rotateX: -60, duration: 1.3, stagger: 0.05, ease: "expo.out", scrollTrigger: { trigger: ".contact-title", start: "top 80%" } });
-    G.from(["#emailRow > *", "#contactLinks li"], { y: 30, opacity: 0, duration: 1, stagger: 0.07, ease: "expo.out", scrollTrigger: { trigger: "#emailRow", start: "top 92%" } });
+    G.from(["#emailRow > *", ".find"], { y: 30, opacity: 0, duration: 1, stagger: 0.07, ease: "expo.out", scrollTrigger: { trigger: "#emailRow", start: "top 92%" } });
 
     /* Pointer-only extras: cursor, magnetic buttons, card tilt and spotlight */
     if (fine) {

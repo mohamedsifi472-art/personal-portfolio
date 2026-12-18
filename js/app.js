@@ -80,9 +80,9 @@
   };
   const art = (p, cls = "art") => `<svg class="${cls}" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4" stroke-linejoin="round">${ART[p.niche]().map((d) => `<path d="${d}"/>`).join("")}</g>${p.platforms.includes("mobile") ? `<path d="${solidStar(14)}" fill="#8fb0ff"/>` : ""}</svg>`;
   /* Real screenshots taken from each app running locally (assets/shots). Wasla and Mizan have none yet. */
-  const SHOTS = new Set(["atlas-store","gestia","madrassati","tawla","wasla","nuzul","rihla","dentalia","labora","saydali","nadi","talim","hirely","maktaba","tadhkira","tomobil","sakan","sayara","tarik","lamsa","fatoura","sanad","majlis"]);
+  const SHOTS = new Set(["atlas-store","gestia","madrassati","tawla","wasla","nuzul","rihla","dentalia","labora","saydali","nadi","talim","hirely","maktaba","tadhkira","tomobil","sakan","sayara","tarik","lamsa","fatoura","sanad","majlis","mizan"]);
   const shot = (p, eager) => SHOTS.has(p.id)
-    ? `<img src="assets/shots/${p.id}.webp?v=6" alt="${esc(p.name)}: ${p.id === "lamsa" || p.id === "nadi" || p.id === "wasla" ? "phone app" : "main"} screen" width="960" height="600" ${eager ? "" : 'loading="lazy" '}decoding="async">`
+    ? `<img src="assets/shots/${p.id}.webp?v=7" alt="${esc(p.name)}: ${p.id === "lamsa" || p.id === "nadi" || p.id === "wasla" || p.id === "mizan" ? "phone app" : "main"} screen" width="960" height="600" ${eager ? "" : 'loading="lazy" '}decoding="async">`
     : `<span class="cover-art">${art(p)}<em>Screens coming soon</em></span>`;
   LIST.sort((a, b) => SHOTS.has(b.id) - SHOTS.has(a.id)); // stable: projects with screens first
   const tags = (p) => p.platforms.map((x) => `<span class="tag tag-${x}">${x === "web" ? "Web" : "Mobile"}</span>`).join("");
